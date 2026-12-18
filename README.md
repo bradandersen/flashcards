@@ -2,7 +2,7 @@
 
 A static, offline flashcard app for learning vocabulary across several European languages.
 
-**Version:** 1.0.5 (27.08.2026.00)
+**Version:** 1.0.6 (18.12.2026.00)
 
 Greek ↔ English is the richest pair (conjugations, gender, roots, phrases). Spanish, French, Italian, German, Dutch, and Portuguese have core survival sets plus alphabets and pronunciation.
 
@@ -49,7 +49,7 @@ python3 tools/pack.py
 ## Features
 
 - Bidirectional study for any From / To pair; swap with ⇄
-- Rich Greek ↔ English: verbs (present, aorist, future), nouns with gender, adjectives, adverbs, calendar, roots, phrases
+- Rich Greek ↔ English: verbs (present, aorist, future, and the everyday command), nouns with gender, adjectives, adverbs, calendar, roots, phrases
 - Core survival sets for ES / FR / IT / DE / NL / PT (matched via English glosses)
 - Alphabet and digraphs for every supported language
 - Filters, predictive search (current pair only), UI language follows **From**
