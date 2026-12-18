@@ -28,6 +28,25 @@ function makeConjTable(forms) {
   return html;
 }
 
+/** Everyday command (imperative): [[singular, roman], [polite/plural, roman]]. Empty when the verb has no natural command. */
+function commandTable(verb, u) {
+  const cmd = verb && verb.cmd;
+  if (!cmd || !cmd.length || !cmd[0] || !cmd[0][0]) return '';
+  const label = (u && u.command) || UI.en.command;
+  const tags = [(u && u.cmdYou) || UI.en.cmdYou, (u && u.cmdYouPl) || UI.en.cmdYouPl];
+  const rows = cmd.map((f, i) => {
+    if (!f || !f[0]) return '';
+    return `<div class="cmd-row"><span class="cmd-who">${escapeHtml(tags[i] || '')}</span><b>${escapeHtml(f[0])}</b><i>${escapeHtml(f[1] || '')}</i></div>`;
+  }).join('');
+  if (!rows) return '';
+  return `<div class="cmd-block"><div class="cmd-label">${escapeHtml(label)}</div>${rows}</div>`;
+}
+
+function cmdSearchBits(cmd) {
+  if (!cmd || !cmd.length) return '';
+  return cmd.map(f => ((f && f[0]) || '') + ' ' + ((f && f[1]) || '')).join(' ');
+}
+
 function hashPick(str, n) {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
@@ -548,7 +567,7 @@ function updateCard(preserveFlip) {
         ? `<div class="greek-word">${g?g.lemma:''}</div><div class="roman-word">${(g&&g.en)||card.en||''}</div>`
         : `<div class="greek-word">${c?c.lemma:''}</div><div class="roman-word">${(c&&c.en)||card.en||''}</div>`;
       const vex = (cLang === 'de' && c) ? deVerbExample(c, tenseKeyC) : null;
-      let vhtml = head + `<div class="tense-title${vex ? ' tense-clickable' : ''}" id="tenseTitleBtn">${tenseLabel}${vex ? ' · ' + u.tapEx : ''}</div>
+      let vhtml = head + commandTable(g, u) + `<div class="tense-title${vex ? ' tense-clickable' : ''}" id="tenseTitleBtn">${tenseLabel}${vex ? ' · ' + u.tapEx : ''}</div>
         <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>`;
       if (vex && vex.g) vhtml += `<button type="button" class="example-btn" id="showExampleBtn">${u.example} (${tenseLabel})</button>`;
       backContent.innerHTML = vhtml;
@@ -635,7 +654,7 @@ function updateCard(preserveFlip) {
       const head = frontIsEs
         ? `<div class="greek-word">${g.lemma}</div><div class="roman-word">${g.en || card.en || ''}</div>`
         : `<div class="greek-word">${s.lemma}</div><div class="roman-word">${s.en || card.en || ''}</div>`;
-      backContent.innerHTML = head + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
+      backContent.innerHTML = head + commandTable(g, u) + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
         <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>`;
     } else if (mainMode === 'nouns') {
       frontMain.className = 'greek-word';
@@ -741,7 +760,7 @@ function updateCard(preserveFlip) {
       const head = frontIsIt
         ? `<div class="greek-word">${g.lemma}</div><div class="roman-word">${g.en || card.en || ''}</div>`
         : `<div class="greek-word">${it.lemma}</div><div class="roman-word">${it.en || card.en || ''}</div>`;
-      backContent.innerHTML = head + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
+      backContent.innerHTML = head + commandTable(g, u) + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
         <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>`;
     } else if (mainMode === 'nouns') {
       frontMain.className = 'greek-word';
@@ -894,6 +913,7 @@ function updateCard(preserveFlip) {
     let back = isElEn()
       ? `<div class="greek-word">${card.lemma}</div><div class="class-label">${card.klass}</div>`
       : `<div class="english-word">${card.en}</div><div class="class-label">${card.klass}</div>`;
+    back += commandTable(card, u);
     back += `<div class="tense-title tense-clickable" id="tenseTitleBtn">${tenseLabel} · ${u.tapEx}</div>`;
     back += makeConjTable(forms);
     const vexAll = verbExamples[card.lemma];
@@ -1527,8 +1547,9 @@ function buildSearchIndex() {
   // Full Greek↔English rich data
   if (typeof richPair === 'function' && richPair()) {
     verbs.forEach((v, i) => {
-      idx.push({ mode:'verbs', idx:i, primary:v.lemma, secondary:v.en+' · '+v.klass,
-        hay:(v.lemma+' '+v.en+' '+v.klass).toLowerCase() });
+      const cmdBits = cmdSearchBits(v.cmd);
+      idx.push({ mode:'verbs', idx:i, primary:v.lemma, secondary:v.en+' · '+v.klass+(cmdBits ? ' · '+v.cmd[0][0] : ''),
+        hay:(v.lemma+' '+v.en+' '+v.klass+' '+cmdBits).toLowerCase() });
     });
     nouns.forEach((n, i) => {
       idx.push({ mode:'nouns', idx:i, primary:n.greek, secondary:(n.roman||'')+' · '+n.en,
@@ -1581,8 +1602,9 @@ function buildSearchIndex() {
         const g = v.greek || {}, c = v.core || v.es || v.it || {};
         const lemmaC = c.lemma || '';
         const lemmaG = g.lemma || '';
-        idx.push({ mode:'verbs', idx:i, primary:lemmaG || lemmaC, secondary:(lemmaC||lemmaG)+' · '+(v.en||g.en||c.en||''),
-          hay:(lemmaG+' '+lemmaC+' '+(v.en||'')+' '+(g.en||'')+' '+(c.en||'')).toLowerCase() });
+        const cmdBits = cmdSearchBits(g.cmd);
+        idx.push({ mode:'verbs', idx:i, primary:lemmaG || lemmaC, secondary:(lemmaC||lemmaG)+' · '+(v.en||g.en||c.en||'')+(cmdBits ? ' · '+g.cmd[0][0] : ''),
+          hay:(lemmaG+' '+lemmaC+' '+(v.en||'')+' '+(g.en||'')+' '+(c.en||'')+' '+cmdBits).toLowerCase() });
       });
       let nlist = [];
       try {
@@ -2212,6 +2234,7 @@ const UI = {
     close: 'Close',
     noMatch: 'No matches',
     present: 'Present', aorist: 'Aorist (Past)', future: 'Future',
+    command: 'Command', cmdYou: 'you', cmdYouPl: 'you (pl.)',
     tapEx: 'tap for example',
     examples: 'Examples:',
     accusative: 'Accusative:',
@@ -2280,6 +2303,7 @@ const UI = {
     close: 'Κλείσιμο',
     noMatch: 'Κανένα αποτέλεσμα',
     present: 'Ενεστώτας', aorist: 'Αόριστος', future: 'Μέλλοντας',
+    command: 'Προστακτική', cmdYou: 'εσύ', cmdYouPl: 'εσείς',
     tapEx: 'πάτα για παράδειγμα',
     examples: 'Παραδείγματα:',
     accusative: 'Αιτιατική:',
@@ -2316,6 +2340,7 @@ const UI = {
     close: 'Cerrar',
     noMatch: 'Sin resultados',
     present: 'Presente', aorist: 'Pasado', future: 'Futuro',
+    command: 'Imperativo', cmdYou: 'tú', cmdYouPl: 'vosotros',
     tapEx: 'toca para ejemplo',
     examples: 'Ejemplos:',
     accusative: 'Acusativo:',
@@ -2352,6 +2377,7 @@ const UI = {
     close: 'Fermer',
     noMatch: 'Aucun résultat',
     present: 'Présent', aorist: 'Passé', future: 'Futur',
+    command: 'Impératif', cmdYou: 'tu', cmdYouPl: 'vous',
     tapEx: 'appuyer pour exemple',
     examples: 'Exemples :',
     accusative: 'Accusatif :',
@@ -2388,6 +2414,7 @@ const UI = {
     close: 'Chiudi',
     noMatch: 'Nessun risultato',
     present: 'Presente', aorist: 'Passato', future: 'Futuro',
+    command: 'Imperativo', cmdYou: 'tu', cmdYouPl: 'voi',
     tapEx: 'tocca per esempio',
     examples: 'Esempi:',
     accusative: 'Accusativo:',
@@ -2424,6 +2451,7 @@ const UI = {
     close: 'Schließen',
     noMatch: 'Keine Treffer',
     present: 'Präsens', aorist: 'Vergangenheit', future: 'Zukunft',
+    command: 'Imperativ', cmdYou: 'du', cmdYouPl: 'ihr / Sie',
     tapEx: 'tippen für Beispiel',
     examples: 'Beispiele:',
     accusative: 'Akkusativ:',
@@ -2460,6 +2488,7 @@ const UI = {
     close: 'Sluiten',
     noMatch: 'Geen resultaten',
     present: 'Tegenwoordige tijd', aorist: 'Verleden tijd', future: 'Toekomende tijd',
+    command: 'Gebiedend', cmdYou: 'jij', cmdYouPl: 'jullie / u',
     tapEx: 'tik voor voorbeeld',
     examples: 'Voorbeelden:',
     accusative: 'Accusatief:',
@@ -2496,6 +2525,7 @@ const UI = {
     close: 'Fechar',
     noMatch: 'Nenhum resultado',
     present: 'Presente', aorist: 'Passado', future: 'Futuro',
+    command: 'Imperativo', cmdYou: 'tu', cmdYouPl: 'vocês',
     tapEx: 'toque para exemplo',
     examples: 'Exemplos:',
     accusative: 'Acusativo:',
@@ -2635,9 +2665,9 @@ document.getElementById('langSwap').addEventListener('click', function() {
 
 /* ========== VERSION & INTEGRITY ========== */
 /* When releasing: run `python3 tools/seal.py` (hashes index.html + css + js with this constant stubbed to zeros). */
-const APP_VERSION = '1.0.5 (27.08.2026.00)';
+const APP_VERSION = '1.0.6 (18.12.2026.00)';
 const INTEGRITY_PLACEHOLDER = '00000000000000000000000000000000';
-const INTEGRITY_MD5 = '54ecf604142f4efb286afd79a90eb378';
+const INTEGRITY_MD5 = '0c5bd67b4d73e927159430233fa05c20';
 const INTEGRITY_ASSETS = ['css/app.css', 'js/data.js', 'js/app.js', 'js/tests.js'];
 
 /** Minimal MD5 (public-domain style) for integrity checks */
