@@ -2,7 +2,7 @@
 
 A static, offline flashcard app for learning vocabulary across several European languages.
 
-**Version:** 1.0.6 (18.12.2026.00)
+**Version:** 1.0.7 (18.12.2026.00)
 
 Greek ↔ English is the richest pair (conjugations, gender, roots, phrases). Spanish, French, Italian, German, Dutch, and Portuguese have core survival sets plus alphabets and pronunciation.
 
