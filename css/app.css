@@ -86,7 +86,7 @@ h1{margin:0;font-size:1.45rem;padding:0;text-align:center;line-height:1.2;font-w
 
 table.conj{width:100%;border-collapse:collapse;font-size:0.92rem;margin-top:0.15rem}
 table.conj th,table.conj td{padding:0.28rem 0.4rem;text-align:left;border-bottom:1px solid #d0d7e8}
-.cmd-block{width:100%;margin:0.25rem 0 0.05rem}
+.cmd-block{width:100%;margin:0.55rem 0 0;padding-top:0.4rem;border-top:1px solid #c5d4f0}
 .cmd-label{font-size:0.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#1a237e}
 .cmd-row{display:grid;grid-template-columns:5.4rem 1fr 1fr;align-items:baseline;column-gap:0.35rem;line-height:1.35;padding:0.08rem 0;border-bottom:1px solid #d0d7e8;font-size:1.02rem}
 .cmd-row:last-child{border-bottom:none}

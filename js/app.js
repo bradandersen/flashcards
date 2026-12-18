@@ -567,9 +567,10 @@ function updateCard(preserveFlip) {
         ? `<div class="greek-word">${g?g.lemma:''}</div><div class="roman-word">${(g&&g.en)||card.en||''}</div>`
         : `<div class="greek-word">${c?c.lemma:''}</div><div class="roman-word">${(c&&c.en)||card.en||''}</div>`;
       const vex = (cLang === 'de' && c) ? deVerbExample(c, tenseKeyC) : null;
-      let vhtml = head + commandTable(g, u) + `<div class="tense-title${vex ? ' tense-clickable' : ''}" id="tenseTitleBtn">${tenseLabel}${vex ? ' · ' + u.tapEx : ''}</div>
+      let vhtml = head + `<div class="tense-title${vex ? ' tense-clickable' : ''}" id="tenseTitleBtn">${tenseLabel}${vex ? ' · ' + u.tapEx : ''}</div>
         <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>`;
       if (vex && vex.g) vhtml += `<button type="button" class="example-btn" id="showExampleBtn">${u.example} (${tenseLabel})</button>`;
+      vhtml += commandTable(g, u);
       backContent.innerHTML = vhtml;
       const openVex = () => {
         if (!vex || !vex.g) return;
@@ -654,8 +655,8 @@ function updateCard(preserveFlip) {
       const head = frontIsEs
         ? `<div class="greek-word">${g.lemma}</div><div class="roman-word">${g.en || card.en || ''}</div>`
         : `<div class="greek-word">${s.lemma}</div><div class="roman-word">${s.en || card.en || ''}</div>`;
-      backContent.innerHTML = head + commandTable(g, u) + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
-        <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>`;
+      backContent.innerHTML = head + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
+        <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>` + commandTable(g, u);
     } else if (mainMode === 'nouns') {
       frontMain.className = 'greek-word';
       if (frontIsEs) {
@@ -760,8 +761,8 @@ function updateCard(preserveFlip) {
       const head = frontIsIt
         ? `<div class="greek-word">${g.lemma}</div><div class="roman-word">${g.en || card.en || ''}</div>`
         : `<div class="greek-word">${it.lemma}</div><div class="roman-word">${it.en || card.en || ''}</div>`;
-      backContent.innerHTML = head + commandTable(g, u) + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
-        <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>`;
+      backContent.innerHTML = head + `<div style="margin-top:8px;font-size:.85rem;opacity:.85">${tenseLabel}</div>
+        <table style="margin:6px auto;font-size:.9rem;text-align:left">${rows}</table>` + commandTable(g, u);
     } else if (mainMode === 'nouns') {
       frontMain.className = 'greek-word';
       if (frontIsIt) { frontMain.textContent = card.it; frontSub.textContent = card.g === 'm' ? 'il' : 'la'; }
@@ -913,7 +914,6 @@ function updateCard(preserveFlip) {
     let back = isElEn()
       ? `<div class="greek-word">${card.lemma}</div><div class="class-label">${card.klass}</div>`
       : `<div class="english-word">${card.en}</div><div class="class-label">${card.klass}</div>`;
-    back += commandTable(card, u);
     back += `<div class="tense-title tense-clickable" id="tenseTitleBtn">${tenseLabel} · ${u.tapEx}</div>`;
     back += makeConjTable(forms);
     const vexAll = verbExamples[card.lemma];
@@ -921,6 +921,7 @@ function updateCard(preserveFlip) {
     if (vex && vex.g) {
       back += `<button type="button" class="example-btn" id="showExampleBtn">${u.example} (${tenseLabel})</button>`;
     }
+    back += commandTable(card, u);
     backContent.innerHTML = back;
     const openVex = () => {
       if (!vex || !vex.g) return;
@@ -2665,9 +2666,9 @@ document.getElementById('langSwap').addEventListener('click', function() {
 
 /* ========== VERSION & INTEGRITY ========== */
 /* When releasing: run `python3 tools/seal.py` (hashes index.html + css + js with this constant stubbed to zeros). */
-const APP_VERSION = '1.0.6 (18.12.2026.00)';
+const APP_VERSION = '1.0.7 (18.12.2026.00)';
 const INTEGRITY_PLACEHOLDER = '00000000000000000000000000000000';
-const INTEGRITY_MD5 = '0c5bd67b4d73e927159430233fa05c20';
+const INTEGRITY_MD5 = '48b937922065902c1c2ba1f00b5415e8';
 const INTEGRITY_ASSETS = ['css/app.css', 'js/data.js', 'js/app.js', 'js/tests.js'];
 
 /** Minimal MD5 (public-domain style) for integrity checks */
